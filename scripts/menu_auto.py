@@ -70,18 +70,10 @@ def find_images(html):
 
 
 def find_restaurant_codes(html):
-    """페이지 안 식당 목록에서 rc 코드 후보를 모은다(링크·onclick·option 등 형태를 가리지 않음)."""
+    """페이지의 식당 선택 목록(<option value="코드" title="식당명" data-upper_code="CD002">)에서 rc 코드를 모은다."""
     out = {}
-    for m in re.finditer(r'rc=(\d+)[^>]*>([^<]{1,40})<', html):
-        out.setdefault(m.group(2).strip(), m.group(1))
-    for m in re.finditer(r"""\(\s*['"]?(\d{3,6})['"]?[^)]*\)[^>]*>\s*([^<]{1,40}?)\s*<""", html):
-        name = m.group(2).strip()
-        if '홀' in name or '식당' in name:
-            out.setdefault(name, m.group(1))
-    for m in re.finditer(r'<option[^>]*value=["\']?(\d+)["\']?[^>]*>([^<]{1,40})<', html):
-        name = m.group(2).strip()
-        if '홀' in name or '식당' in name:
-            out.setdefault(name, m.group(1))
+    for m in re.finditer(r'<option[^>]*value="(\d+)"[^>]*title="([^"]+)"[^>]*data-upper_code="CD002"', html):
+        out[m.group(2).strip()] = m.group(1)
     return out
 
 
@@ -277,8 +269,19 @@ def main():
         if not r.get('rc') and not a.html:
             report['skipped'].append(r['name'])
             continue
+        proxy = None
         try:
-            html = open(a.html, encoding='utf-8').read() if a.html else get(cfg['page'].format(rc=r['rc']))
+            if a.html:
+                html = open(a.html, encoding='utf-8').read()
+            elif cfg.get('proxy'):
+                # 서울 지역 중계 함수: {ok, img, codes}
+                pj = json.loads(get(f"{cfg['proxy']}?rc={r['rc']}"))
+                html = f'<img src="{pj.get("img") or ""}">'
+                proxy = f"{cfg['proxy']}?rc={r['rc']}&img=1"
+                if pj.get('codes'):
+                    save(os.path.join(SRC_DIR, 'restaurants.json'), pj['codes'])
+            else:
+                html = get(cfg['page'].format(rc=r['rc']))
         except Exception as e:  # noqa: BLE001
             report['errors'].append(f"{r['name']}: 페이지 열기 실패 ({e})")
             continue
@@ -294,7 +297,7 @@ def main():
             if url in seen and not a.image:
                 continue
             try:
-                img = open(a.image, 'rb').read() if a.image else get(url, binary=True, timeout=60)
+                img = open(a.image, 'rb').read() if a.image else get(proxy or url, binary=True, timeout=60)
             except Exception as e:  # noqa: BLE001
                 report['errors'].append(f"{r['name']}: 이미지 내려받기 실패 ({e})")
                 continue

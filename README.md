@@ -92,6 +92,8 @@
 3. 통과하면 `menu.json`(중앙동)·`oth.json`(나머지 건물)에 합쳐 커밋하고 배포합니다. 지난 주 식단은 과거 식단 통계로 옮겨집니다.
 4. 판독 키가 없거나 검사를 통과하지 못하면 데이터는 건드리지 않고 이슈를 남겨 사람이 확인합니다.
 
+**실시간 공식 식단표(안전장치)**: 글자로 정리된 식단이 아직 없는 주에도 화면이 비지 않도록, 서울 지역에서 도는 중계 함수 `api/gbmo.js`(`/api/gbmo?rc=식당코드&img=1`)가 청사관리본부 페이지에서 그 주 식단표 이미지를 찾아 앱에 바로 보여 줍니다. 자동 갱신 스크립트도 이 중계 함수를 거쳐 이미지를 받으므로 해외 서버 접속 차단과 무관합니다.
+
 처음 한 번 설정: 저장소 Settings → Secrets and variables → Actions에 `ANTHROPIC_API_KEY`(판독), `VERCEL_DEPLOY_HOOK`(Vercel 프로젝트 Settings → Git → Deploy Hooks에서 만든 주소)를 넣고, Actions 탭에서 "구내식당 식단 자동 갱신"을 한 번 수동 실행합니다. 다른 건물은 `menu-src/restaurants.json`에 저장된 식당 코드를 `scripts/menu_sources.json`의 `rc`에 채우면 함께 갱신됩니다.
 
 ### 홈 화면에 추가 · 인터넷이 끊겨도 열기

@@ -1,18 +1,79 @@
 {
-  "page": "https://gbmo.go.kr/chungsa/dv/dietView/selectDietCalendarView.do?mi=1277&gbd=CD002&rc={rc}",
-  "note": "rc 값이 비어 있는 식당은 건너뜁니다. 자동 수집을 한 번 돌리면 menu-src/restaurants.json 에 페이지에서 찾은 식당 코드 후보가 저장되니, 확인 후 rc 를 채우면 그 식당도 자동 반영됩니다.",
-  "restaurants": [
-    {"key": "중앙동", "name": "중앙동 구내식당", "rc": "1111", "target": "menu"},
-    {"key": "1",  "name": "1동 진주홀",  "rc": "", "target": "oth"},
-    {"key": "2",  "name": "2동 루비홀",  "rc": "", "target": "oth"},
-    {"key": "5",  "name": "5동 수정홀",  "rc": "", "target": "oth"},
-    {"key": "6",  "name": "6동 비취홀",  "rc": "", "target": "oth"},
-    {"key": "7",  "name": "7동 대한홀",  "rc": "", "target": "oth"},
-    {"key": "9",  "name": "9동 경복홀",  "rc": "", "target": "oth"},
-    {"key": "11", "name": "11동 경희홀", "rc": "", "target": "oth"},
-    {"key": "13", "name": "13동 행복홀", "rc": "", "target": "oth"},
-    {"key": "14", "name": "14동 미래홀", "rc": "", "target": "oth"},
-    {"key": "16", "name": "16동 소담홀", "rc": "", "target": "oth"},
-    {"key": "17", "name": "17동 한빛홀", "rc": "", "target": "oth"}
-  ]
+ "page": "https://gbmo.go.kr/chungsa/dv/dietView/selectDietCalendarView.do?mi=1277&gbd=CD002&rc={rc}",
+ "note": "정부 사이트가 해외 서버 접속을 막을 수 있어, 서울 지역에서 도는 맛삐 중계 함수(proxy)를 거쳐 이미지를 받습니다. rc 는 페이지의 식당 선택 목록 코드입니다.",
+ "restaurants": [
+  {
+   "key": "중앙동",
+   "name": "중앙동 구내식당",
+   "rc": "1111",
+   "target": "menu"
+  },
+  {
+   "key": "1",
+   "name": "1동 진주홀",
+   "rc": "1030",
+   "target": "oth"
+  },
+  {
+   "key": "2",
+   "name": "2동 루비홀",
+   "rc": "1029",
+   "target": "oth"
+  },
+  {
+   "key": "5",
+   "name": "5동 수정홀",
+   "rc": "1032",
+   "target": "oth"
+  },
+  {
+   "key": "6",
+   "name": "6동 비취홀",
+   "rc": "1033",
+   "target": "oth"
+  },
+  {
+   "key": "7",
+   "name": "7동 대한홀",
+   "rc": "1034",
+   "target": "oth"
+  },
+  {
+   "key": "9",
+   "name": "9동 경복홀",
+   "rc": "1035",
+   "target": "oth"
+  },
+  {
+   "key": "11",
+   "name": "11동 경희홀",
+   "rc": "1105",
+   "target": "oth"
+  },
+  {
+   "key": "13",
+   "name": "13동 행복홀",
+   "rc": "1107",
+   "target": "oth"
+  },
+  {
+   "key": "14",
+   "name": "14동 미래홀",
+   "rc": "1108",
+   "target": "oth"
+  },
+  {
+   "key": "16",
+   "name": "16동 소담홀",
+   "rc": "1109",
+   "target": "oth"
+  },
+  {
+   "key": "17",
+   "name": "17동 한빛홀",
+   "rc": "1110",
+   "target": "oth"
+  }
+ ],
+ "proxy": "https://matppi.vercel.app/api/gbmo"
 }

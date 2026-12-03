@@ -1,0 +1,4 @@
+{
+  "regions": ["icn1"],
+  "functions": { "api/gbmo.js": { "maxDuration": 30 } }
+}

@@ -695,7 +695,8 @@ function renderToday(){
   let msg;
   const isRef=mn&&mn.src==='ref';
   if(trip)msg=`<b>${esc(trip.r)}${trip.g?' '+esc(trip.g):''} 출장 중</b>이시네요! 구내식당 대신 현지 ${MNAME[meal]} 맛집을 골라 드릴게요.`;
-  else if(isRef)msg=`<b>${esc(bldName(S.bld))}</b> 이번 주 식단표가 아직 반영되지 않았어요. 가장 최근에 확보한 <b>${md(mn.ref)}(${WD[parse(mn.ref).getDay()]})</b> ${MNAME[meal]} 메뉴(${esc(ctxt)})를 참고용으로 보여 드려요.`;
+  else if(isRef&&LIVE[S.bld])msg=`<b>${esc(bldName(S.bld))}</b> 이번 주 식단은 정부청사관리본부 <b>공식 식단표</b>로 바로 보여 드릴게요. 메뉴 추천은 지난 <b>${md(mn.ref)}(${WD[parse(mn.ref).getDay()]})</b> ${MNAME[meal]} 메뉴(${esc(ctxt)})를 바탕으로 해요.`;
+  else if(isRef)msg=`<b>${esc(bldName(S.bld))}</b> 이번 주 식단은 지난 <b>${md(mn.ref)}(${WD[parse(mn.ref).getDay()]})</b> 같은 요일 ${MNAME[meal]} 메뉴(${esc(ctxt)})로 미리 보여 드려요. 실제 식단은 아래 원본 식단표에서 확인하세요.`;
   else if(mn&&date===today)msg=`오늘 ${MNAME[meal]} 구내식당은 <b>${esc(ctxt)}</b>예요. 끌리지 않으면 아래에서 외식으로 갈아타 보세요!`;
   else if(mn)msg=`${md(date)}(${WD[parse(date).getDay()]}) ${MNAME[meal]} 구내식당은 <b>${esc(ctxt)}</b>. 미리 외식 계획을 세워볼까요?`;
   else msg=`이 날은 구내식당 식단 데이터가 없어요. 대신 <b>${MNAME[meal]} 맛집</b>을 바로 추천해 드릴게요!`;
@@ -703,6 +704,9 @@ function renderToday(){
   const mealChips=MEALS.map(m=>`<button class="chip" data-act="meal" data-v="${m[0]}" aria-pressed="${m[0]===meal}">${m[1]} <small style="opacity:.7">${m[2]}</small></button>`).join('');
   // cafeteria card
   let cafe;
+  liveCheck(S.bld);
+  const wantLive=!trip&&(!mn||mn.src==='ref')&&date>=weekDates()[0];
+  const live=wantLive?liveBox(S.bld,mn?'아래 메뉴는 지난 같은 요일 기록(참고용)입니다.':''):'';
   if(mn){
     cafe=`<div class="card"><div class="sec" style="margin:0 0 6px">🍚 구내식당 · 정부세종청사 ${esc(bldName(S.bld))}${bldOp(S.bld)?' ('+esc(bldOp(S.bld))+')':''} <small>${mn.src==='cur'?'이번 주 식단표':mn.src==='ref'?'참고: '+md(mn.ref)+' 식단표(지난 주 같은 요일)':'과거 식단 기록(메인 메뉴)'}</small></div>
       ${mn.slots.map(s=>`<div class="slot"><h3 class="hx">${esc(s.k)}<span>${s.p?won(s.p):''}</span></h3>
@@ -731,7 +735,7 @@ function renderToday(){
     <div class="row" style="margin-bottom:8px"><span class="lbl">내 식당</span><select id="bldSel" aria-label="내 구내식당 건물">${BLDS.map(b=>`<option value="${b}" ${b===S.bld?'selected':''}>${esc(bldName(b))}</option>`).join('')}</select><button class="btn ghost sm" data-act="gobld">건물별 한눈에 보기</button></div>
     <div class="days" role="group" aria-label="날짜">${dayChips}</div>
     <div class="row" style="margin-bottom:10px" role="group" aria-label="끼니">${mealChips}</div>
-    ${cafe}
+    ${live}${cafe}
     <div class="sec" id="outSec">🍽 외식으로 갈아타기 <small>${esc(rg)} · ${esc(modeDesc)}</small></div>
     <div class="row" style="margin-bottom:10px" role="group" aria-label="추천 방식">${MODES.map(m=>`<button class="chip" data-act="mode" data-v="${m[0]}" aria-pressed="${m[0]===mode}">${(SIT[m[0]]?SIT[m[0]].ic+' ':'')+m[1]}</button>`).join('')}</div>
     <div class="row"><button class="btn gold" data-act="roll">🎲 한 곳 뽑아줘!</button><button class="btn ghost" data-act="more-explore">더 많은 맛집 보기 →</button></div>
@@ -767,6 +771,7 @@ function renderBld(){
       <div class="badges"><span class="b ${mine?'B':'cat'}">${mine?'내 식당':bldOp(b)||'본청사'}</span>${mn&&mn.src==='ref'?`<span class="b why">${md(mn.ref)} 참고</span>`:''}</div>
       <h3>${esc(bldName(b))}</h3>
       ${mn?mn.slots.map(s=>`<div class="slot"><h3 class="hx">${esc(s.k)}<span>${s.p?won(s.p):''}</span></h3><div class="dish"><b>${esc(cleanDish(s.d[0]))}</b>${s.d[1]?`<span class="sub"> · ${esc(cleanDish(s.d[1]))}</span>`:''}${prefMark(slotText(s))}</div></div>`).join(''):'<div class="hist">이 끼니는 식단 정보가 없습니다. (운영하지 않거나 판독 범위 밖)</div>'}
+      ${mn&&mn.src==='ref'&&liveCan()&&GBMO_RC[b]?`<a class="srclink" href="${liveImg(b)}" target="_blank" rel="noopener">📷 이번 주 공식 식단표 보기 ↗</a>`:''}
       <div class="acts">${mine?'':`<button class="btn ghost sm" data-act="setbld" data-v="${b}">내 식당으로 설정</button>`}</div></article>`;}).join('');
   root.innerHTML=`<div class="bubble"><div><div class="who">맛삐</div><div class="msg">입맛을 알려 주면 <b>청사 12개 식당</b> 중 오늘 가장 어울리는 한 곳을 뽑아 드릴게요. 좋아하는 음식은 ❤️, 싫어하는 음식은 ⚠️로 표시됩니다.<br>${srcLink()}</div></div></div>
     ${prefCard()}
@@ -1542,6 +1547,23 @@ function svyBanner(){
     <small>입주기관 공무원 대상 공식 만족도 조사 페이지(모아폼)로 이동해요. 맛삐는 응답을 받거나 저장하지 않고, 참여 여부로 경험치를 주지 않아요.</small></div>`;
 }
 const srcLink=()=>`<a class="srclink" href="${GBMO_URL}" target="_blank" rel="noopener">📄 정부청사관리본부 원본 식단표 보기 ↗</a>`;
+/* 실시간 공식 식단표: 서울 지역 중계 함수(/api/gbmo)가 청사관리본부 페이지에서 그 주 식단표 이미지를 찾아 보여 줌.
+   글자로 정리된 식단이 없는 날(참고용·데이터 없음)에도 화면에 '이번 주 실제 식단'이 비지 않게 하는 안전장치 */
+const GBMO_RC={'중앙동':'1111','1':'1030','2':'1029','5':'1032','6':'1033','7':'1034','9':'1035','11':'1105','13':'1107','14':'1108','16':'1109','17':'1110'};
+const LIVE={};
+const liveCan=()=>/^https?:/.test(location.protocol)&&!(window.claude&&window.claude.use)&&!/^(127\.0\.0\.1|localhost)$/.test(location.hostname);
+function liveCheck(b){
+  if(!liveCan()||!GBMO_RC[b]||LIVE[b]!==undefined)return;
+  LIVE[b]=null;
+  fetch('api/gbmo?rc='+GBMO_RC[b]).then(r=>r.json()).then(j=>{LIVE[b]=j&&j.ok?j:false;}).catch(()=>{LIVE[b]=false;}).then(()=>{if(LIVE[b]){renderToday();renderBld();}});
+}
+const liveImg=b=>'api/gbmo?rc='+GBMO_RC[b]+'&img=1';
+function liveBox(b,note){
+  if(!LIVE[b])return '';
+  return `<div class="card live"><div class="sec" style="margin:0 0 6px">📷 이번 주 공식 식단표 <small>정부청사관리본부 게시 이미지 · 실시간</small></div>
+    <a href="${liveImg(b)}" target="_blank" rel="noopener" aria-label="${esc(bldName(b))} 주간 식단표 크게 보기"><img src="${liveImg(b)}" alt="정부청사관리본부가 게시한 ${esc(bldName(b))} 주간 식단표" loading="lazy" style="width:100%;height:auto;border-radius:10px;border:1px solid #e3e8f0;display:block" onerror="this.closest('.live').remove()"></a>
+    <div class="hist" style="margin-top:6px">탭하면 크게 볼 수 있어요. ${esc(note||'')}</div></div>`;
+}
 /* ---------- 메뉴 룰렛 ---------- */
 const WCATS=['한식','중식','일식','양식','분식','아시안'];
 const WDEF=[['김치찌개','한식'],['돈가스','일식'],['칼국수','한식'],['제육볶음','한식'],['비빔밥','한식'],['짜장면','중식'],['짬뽕','중식'],['초밥','일식'],['파스타','양식'],['햄버거','양식'],['김밥','분식'],['쌀국수','아시안']];
@@ -1895,7 +1917,7 @@ function qwinHTML(){
     const main=mn.slots.map(s=>mainOf(s.d[0])).filter(Boolean).slice(0,2);
     const n=main[0]&&HSTAT?(HSTAT.cnt[main[0]]||0):0;
     title=`오늘의 ${mname} · ${esc(bldName(S.bld))}`;
-    body=(mn.src==='ref'?`<small style="opacity:.8">이번 주 식단표 반영 전 · ${md(mn.ref)} 같은 요일 식단 참고</small><br>`:'')+`구내식당에 <b>${main.map(esc).join('</b> · <b>')}</b> 출현!${n>=5?` <br>※ 8개월간 ${n}회 출현한 <b>단골 메뉴</b>입니다.`:n===0&&mn.src==='cur'?' <br>※ 식단 기록에 없던 <b>신규 메뉴</b>입니다.':''}`;
+    body=(mn.src==='ref'?`<small style="opacity:.8">${LIVE[S.bld]?"실제 식단은 공식 식단표에서 확인 · ":""}지난 ${md(mn.ref)} 같은 요일 메뉴 기준</small><br>`:'')+`구내식당에 <b>${main.map(esc).join('</b> · <b>')}</b> 출현!${n>=5?` <br>※ 8개월간 ${n}회 출현한 <b>단골 메뉴</b>입니다.`:n===0&&mn.src==='cur'?' <br>※ 식단 기록에 없던 <b>신규 메뉴</b>입니다.':''}`;
     rows=[['구내식당 인증','+10 XP'],['「구내식당 출근 도장」','+15 XP'],['외식으로 회피 시 「착한가격 한 끼」','+30 XP']];
     q='퀘스트를 수락하시겠습니까?';
     btns=`<button class="y" data-act="qyes">수락</button><button data-act="qout">외식으로 회피</button>`;

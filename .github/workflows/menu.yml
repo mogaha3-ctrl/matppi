@@ -1,0 +1,69 @@
+name: 구내식당 식단 자동 갱신
+
+# 평일 아침 7:40·11:10(한국 시각)에 정부청사관리본부 식단표 이미지를 확인합니다.
+# 새 이미지가 있으면 판독해 menu.json·oth.json 을 고치고, 배포 훅이 있으면 바로 배포합니다.
+on:
+  schedule:
+    - cron: '40 22 * * 0-4'   # 월~금 07:40 KST
+    - cron: '10 2 * * 1-5'    # 월~금 11:10 KST
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: menu-auto
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 이미지 축소용 Pillow 설치
+        run: pip install --quiet pillow
+
+      - name: 식단표 확인·판독
+        id: run
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          MENU_MODEL: ${{ vars.MENU_MODEL }}
+        run: python3 scripts/menu_auto.py | tee report.json
+
+      - name: 바뀐 내용 저장(커밋)
+        run: |
+          git config user.name "맛삐 식단봇"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add menu.json oth.json menu-src
+          if git diff --cached --quiet; then echo "변경 없음"; exit 0; fi
+          git commit -m "식단 자동 갱신 $(date -u -d '+9 hours' +%Y-%m-%d)"
+          git push
+
+      - name: Vercel 배포
+        if: steps.run.outputs.updated == '1' && env.HOOK != ''
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: curl -fsS -X POST "$HOOK" > /dev/null && echo "배포 요청 완료"
+
+      - name: 사람 확인이 필요하면 이슈 남기기
+        if: steps.run.outputs.review == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TITLE="식단표 확인 필요 $(date -u -d '+9 hours' +%Y-%m-%d)"
+          if gh issue list --state open --search "$TITLE in:title" --json number -q '.[0].number' | grep -q .; then exit 0; fi
+          {
+            echo "자동 판독이 끝나지 않았거나 검사를 통과하지 못했습니다. 이미지는 menu-src/ 에 보관했습니다."
+            echo
+            echo '```json'
+            cat report.json
+            echo '```'
+          } > body.md
+          gh issue create --title "$TITLE" --body-file body.md

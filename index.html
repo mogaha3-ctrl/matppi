@@ -523,8 +523,12 @@ const mainOf=s=>cleanDish(s).split('&')[0].replace(/\(.*?\)/g,'').trim();
 function menuOth(date,meal,bld){
   if(!OTH)return null;
   const dow=(parse(date).getDay()+6)%7;if(dow>4)return null;
-  const ref=addDays(OTH.weeks[0],dow);
-  const rs=OTH.rows.filter(r=>r[0]===bld&&r[1]===ref&&r[2]===meal);
+  const mk=rs=>rs.map(r=>({k:r[3],p:r[4],d:[r[5]].concat(r[6]?[r[6]]:[])}));
+  const ex=OTH.rows.filter(r=>r[0]===bld&&r[1]===date&&r[2]===meal);
+  if(ex.length)return {src:'cur',slots:mk(ex)};
+  if(OTH.rows.some(r=>r[0]===bld&&r[1]===date))return null;
+  let ref=null,rs=[];
+  for(const w of OTH.weeks.slice().sort().reverse()){const d=addDays(w,dow);if(d>=date)continue;rs=OTH.rows.filter(r=>r[0]===bld&&r[1]===d&&r[2]===meal);if(rs.length){ref=d;break;}}
   if(!rs.length)return null;
   return {src:'ref',ref,slots:rs.map(r=>({k:r[3],p:r[4],d:[r[5]].concat(r[6]?[r[6]]:[])}))};
 }
@@ -771,7 +775,7 @@ function renderBld(){
     <div class="days" role="group" aria-label="날짜">${dayChips}</div>
     <div class="row" style="margin-bottom:10px" role="group" aria-label="끼니">${mealChips}</div>
     <div class="list">${cards}</div>
-    <p class="hist" style="margin-top:10px">※ 중앙동은 ${esc(MENU.base)} 식단입니다. 나머지 11개 건물은 아직 이번 주 식단표를 반영하지 못해 <b>${md(OTH.weeks[0])}~${md(addDays(OTH.weeks[0],4))} 주 같은 요일 메뉴를 참고용</b>으로 보여 드립니다. 실제 식단은 건물 게시판·영양사실에서 꼭 확인하세요. ${esc(OTH.note)}.</p>`;
+    <p class="hist" style="margin-top:10px">※ 중앙동은 ${esc(MENU.base)} 식단입니다.${MENU.auto?' 게시 이미지를 자동으로 읽은 자료라 일부 표기가 다를 수 있습니다.':''} ${(()=>{const w=addDays(date,-((parse(date).getDay()+6)%7));return new Set(OTH.rows.filter(r=>r[1]>=w&&r[1]<=addDays(w,4)).map(r=>r[0])).size>=Object.keys(OTH.names).length;})()?`나머지 건물도 이번 주 식단표를 반영했습니다(${esc(OTH.note)}).`:`나머지 건물 중 이번 주 식단표가 아직 없는 곳은 <b>가장 최근에 확보한 주의 같은 요일 메뉴를 참고용</b>으로 보여 드립니다(${esc(OTH.note)}).`} 실제 식단은 건물 게시판·영양사실에서 꼭 확인하세요.</p>`;
 }
 
 /* ---------- explore ---------- */
@@ -2025,7 +2029,7 @@ Promise.all([fetch('data.json').then(r=>r.json()),fetch('menu.json').then(r=>r.j
   SIDO=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
   buildStats();buildRevMap();
   try{if((!S.log.length&&!S.myRevs.length&&localStorage.getItem('matppi-demo-off')!=='1')||(S.demo&&!S.demoV4))demoSeed();}catch(e){}
-  $('#note').innerHTML=`※ 개인이 공공데이터로 만든 비공식 페이지이며, 국민비서 '구삐' 등 어떤 정부 서비스와도 무관합니다. 맛집 데이터 기준일 – 안심식당(세종) 2026.11.18 · 착한가격업소 2026.9.30 · 백년가게 2026.8.20. 휴·폐업, 메뉴·가격 변동이 있을 수 있으니 방문 전 확인하세요. 안심식당은 세종시 지정 업소만 수록했습니다.<br>구내식당 식단: 중앙동은 이번 주(11/13 변경본)와 과거 8개월치, 나머지 11개 건물은 10/26~30 주 식단표(주요 메뉴만 판독)를 반영했습니다. 과거 식단은 ${esc(MENU.hist_note)} 인증 기록·경험치·찜은 이 기기의 브라우저에만 저장됩니다.`;
+  $('#note').innerHTML=`※ 개인이 공공데이터로 만든 비공식 페이지이며, 국민비서 '구삐' 등 어떤 정부 서비스와도 무관합니다. 맛집 데이터 기준일 – 안심식당(세종) 2026.11.18 · 착한가격업소 2026.9.30 · 백년가게 2026.8.20. 휴·폐업, 메뉴·가격 변동이 있을 수 있으니 방문 전 확인하세요. 안심식당은 세종시 지정 업소만 수록했습니다.<br>구내식당 식단: 중앙동은 ${esc(MENU.base)}와 과거 식단, 나머지 11개 건물은 ${esc(OTH.note)}을 반영했습니다. 정부청사관리본부 식단표 이미지가 새로 올라오면 평일 아침 자동으로 읽어 갱신합니다. 과거 식단은 ${esc(MENU.hist_note)} 인증 기록·경험치·찜은 이 기기의 브라우저에만 저장됩니다.`;
   buildExplore();renderExploreList();renderWheel();renderTrips();renderQuests();renderBadges();renderReviews();renderHero();renderToday();renderBld();
   renderVote();
   showTab(location.hash.slice(1));

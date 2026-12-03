@@ -85,6 +85,15 @@
 ### 웹에서 바로 쓰기
 휴대폰이나 PC 브라우저로 서비스 주소를 엽니다. 설치와 로그인은 필요 없습니다.
 
+### 구내식당 식단 자동 갱신
+정부청사관리본부 [구내식당 메뉴(식단표)](https://gbmo.go.kr/chungsa/dv/dietView/selectDietCalendarView.do?mi=1277&gbd=CD002&rc=1111) 페이지는 식단을 글자가 아닌 **이미지**로 올립니다. 그래서 GitHub Actions(`.github/workflows/menu.yml`)가 평일 07:40·11:10에
+1. 페이지에서 그 주 식단표 이미지 주소를 찾고, 처음 보는 이미지면 내려받아 `menu-src/`에 보관한 뒤
+2. AI 이미지 판독으로 날짜·끼니·코너·가격·메뉴를 읽어 형식을 검사하고(평일 3일 이상, 중식 포함, 날짜 범위 등)
+3. 통과하면 `menu.json`(중앙동)·`oth.json`(나머지 건물)에 합쳐 커밋하고 배포합니다. 지난 주 식단은 과거 식단 통계로 옮겨집니다.
+4. 판독 키가 없거나 검사를 통과하지 못하면 데이터는 건드리지 않고 이슈를 남겨 사람이 확인합니다.
+
+처음 한 번 설정: 저장소 Settings → Secrets and variables → Actions에 `ANTHROPIC_API_KEY`(판독), `VERCEL_DEPLOY_HOOK`(Vercel 프로젝트 Settings → Git → Deploy Hooks에서 만든 주소)를 넣고, Actions 탭에서 "구내식당 식단 자동 갱신"을 한 번 수동 실행합니다. 다른 건물은 `menu-src/restaurants.json`에 저장된 식당 코드를 `scripts/menu_sources.json`의 `rc`에 채우면 함께 갱신됩니다.
+
 ### 홈 화면에 추가 · 인터넷이 끊겨도 열기
 휴대폰 브라우저 메뉴에서 "홈 화면에 추가"를 누르면 앱처럼 열립니다. 한 번 연 뒤에는 인터넷이 끊겨도 마지막으로 받은 식단·맛집 정보와 내 출장 기록(교통편 메모·계획서·회의록)을 볼 수 있고, 한글(HWPX) 파일도 만들 수 있습니다(서비스 워커 `sw.js`).
 

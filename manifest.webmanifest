@@ -1,0 +1,25 @@
+{
+ "name": "맛삐 – 오늘 뭐 먹지? 구내식당·외식·출장 원스톱 비서",
+ "short_name": "맛삐",
+ "description": "세종청사 구내식당·인증 식당 추천과 출장 식사 동선표·출장 서류(한글 파일)까지",
+ "lang": "ko",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0b2a5b",
+ "theme_color": "#0b2a5b",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

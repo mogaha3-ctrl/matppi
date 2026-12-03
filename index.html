@@ -3,15 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="정부세종청사 구내식당 식단과 착한가격업소·안심식당·백년가게를 한 화면에 모아 오늘의 점심을 정하고, 출장 등록 한 번으로 식사 동선표와 출장계획서·회의록·결과보고서(한글 파일)까지 만들어 주는 맛집비서 맛삐">
+<meta name="theme-color" content="#0b2a5b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preload" href="data.json" as="fetch" crossorigin>
 <title>맛삐 – 오늘 뭐 먹지? 구내식당·외식·출장 원스톱 비서</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{
-  --navy:#0b2a5b; --blue:#1e5bb8; --sky:#e8f0fb; --gold:#b8892b; --goldbg:#fbf3df;
-  --green:#1f8a5b; --greenbg:#e3f4ec; --ink:#1c2433; --mute:#667085; --line:#d9e0ec;
-  --bg:#f3f5f9; --card:#fff; --red:#c0392b; --orange:#e8742c; --orangebg:#fff0e4;
+  --navy:#0b2a5b; --blue:#1e5bb8; --sky:#e8f0fb; --gold:#8a6414; --goldbg:#fbf3df;
+  --green:#17734b; --greenbg:#e3f4ec; --ink:#1c2433; --mute:#556074; --line:#d9e0ec;
+  --bg:#f3f5f9; --card:#fff; --red:#c0392b; --orange:#a84b0c; --orangebg:#fff0e4;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -24,7 +31,10 @@ a{color:var(--blue)}
 .brand svg{flex:none}
 .eyebrow{font-size:11px;letter-spacing:.08em;opacity:.75}
 h1{font-size:22px;margin:0;font-weight:900;line-height:1.2}
+h3.hx{font-size:1em}
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 h1 small{font-size:13px;font-weight:500;opacity:.8;margin-left:6px}
+#offBar{background:#fff0e4;color:#7a3708;border:1px solid #f0b98f;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:13px}
 #demoBar{background:#fff7dd;color:#5a4300;border:1px solid #e8c766;border-radius:10px;padding:8px 12px;margin:0 0 10px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}#demoBar b{color:#0b2a5b}#demoBar button{margin-left:auto;border:1px solid #c79a1d;background:#fff;color:#5a4300;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;cursor:pointer}
 #qwin{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 50% 40%,#0a2a5ecc,#020a1aee)}
 #qwin.on{display:flex}
@@ -45,7 +55,7 @@ h1 small{font-size:13px;font-weight:500;opacity:.8;margin-left:6px}
 @keyframes qin{from{transform:scale(.6) translateY(20px);opacity:0}to{transform:none;opacity:1}}
 @keyframes blink{50%{opacity:.55}}
 .vt{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.vt .card h4{margin:0 0 8px;font-size:15px}
+.vt .card h3{margin:0 0 8px;font-size:15px}
 .vt ol{margin:0;padding-left:20px;font-size:13.5px;line-height:1.7}
 .vt ol small{color:var(--mute)}
 .vrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
@@ -66,7 +76,7 @@ h1 small{font-size:13px;font-weight:500;opacity:.8;margin-left:6px}
 #qwin .pickname{font-size:24px;font-weight:900;color:#ffe08a;margin:2px 0 6px;text-shadow:0 0 12px #ffcf4a99}
 .pf{display:grid;gap:10px;margin-bottom:12px}
 .pf .row2{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.pf h4{margin:0 0 6px;font-size:14px}
+.pf h3{margin:0 0 6px;font-size:14px}
 .pf input{flex:1;min-width:120px;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:14px;background:#fff}
 .pc{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:5px 6px 5px 11px;font-size:13px;font-weight:700}
 .pc.l{background:#fdecc0;color:#5a4300;border:1px solid #e8c766}
@@ -215,8 +225,8 @@ textarea{width:100%;resize:vertical}
 .days .chip small{display:block;font-size:11px;opacity:.75}
 .slot{border-top:1px dashed var(--line);padding:8px 0}
 .slot:first-child{border-top:0}
-.slot h4{margin:0 0 3px;font-size:14px;display:flex;justify-content:space-between;gap:8px}
-.slot h4 span{color:var(--gold);font-weight:900;font-size:13px}
+.slot h3{margin:0 0 3px;font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.slot h3 span{color:var(--gold);font-weight:900;font-size:13px}
 .dish{font-size:13px;color:var(--ink)}
 .dish b{font-size:15px}
 .dish .sub{color:var(--mute)}
@@ -225,7 +235,7 @@ textarea{width:100%;resize:vertical}
 .bar i{display:block;height:10px;background:var(--blue);border-radius:6px}
 .bar span:first-child{min-width:104px}
 .quest{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin-bottom:8px}
-.quest h4{margin:0;font-size:15px}
+.quest h3{margin:0;font-size:15px}
 .quest p{margin:2px 0 6px;font-size:12.5px;color:var(--mute)}
 .pbar{height:7px;background:#e5e9f1;border-radius:7px;overflow:hidden}
 .pbar i{display:block;height:100%;background:var(--blue)}
@@ -235,7 +245,7 @@ textarea{width:100%;resize:vertical}
 .hdrm{display:inline-flex;flex:none}
 .dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:6px}
 .dexc{text-align:center;padding:12px 10px}
-.dexc h4{margin:4px 0 2px;font-size:14px}.dexc p{margin:4px 0 8px;font-size:12px;color:var(--mute);line-height:1.45}
+.dexc h3{margin:4px 0 2px;font-size:14px}.dexc p{margin:4px 0 8px;font-size:12px;color:var(--mute);line-height:1.45}
 .dext{font-size:11.5px;color:#1e5bb8;font-weight:700}
 .dexc.lock .dexi svg{filter:brightness(0);opacity:.18}.dexc.lock{background:#f5f7fb}
 .dexc.sel{border-color:var(--gold);background:var(--goldbg)}
@@ -264,7 +274,7 @@ textarea{width:100%;resize:vertical}
 .badge{text-align:center;padding:14px 10px}
 .badge .ic{font-size:30px;filter:grayscale(1);opacity:.35}
 .badge.on .ic{filter:none;opacity:1}
-.badge h4{margin:4px 0 2px;font-size:14px}
+.badge h3{margin:4px 0 2px;font-size:14px}
 .badge p{margin:0;font-size:12px;color:var(--mute)}
 .badge.on{border-color:var(--gold);background:var(--goldbg)}
 .log{font-size:13px;display:grid;gap:4px;margin:0;padding:0;list-style:none}
@@ -327,7 +337,7 @@ details.card>summary{cursor:pointer;font-weight:900;color:var(--navy)}
       <div>
         <div class="rank">현재 직급<b id="rankName">주무관</b></div>
         <div class="xpbar"><i id="xpFill" style="width:0%"></i></div>
-        <div class="xpt" id="xpText"></div>
+        <div class="xpt" id="xpText">&nbsp;</div>
       </div>
       <div class="stats">
         <div><b id="stStreak">0</b>연속 일수</div>
@@ -336,6 +346,8 @@ details.card>summary{cursor:pointer;font-weight:900;color:var(--navy)}
       </div>
     </div>
     <div id="demoBar" style="display:none"></div>
+    <script>/* 첫 화면부터 체험 안내 줄 자리를 잡아 화면 밀림 방지 */try{(function(){var s=JSON.parse(localStorage.getItem('matppi-v2')||'null'),off=localStorage.getItem('matppi-demo-off')==='1',d=document.getElementById('demoBar');if(d&&((s&&s.demo)||(!off&&(!s||(!(s.log||[]).length&&!(s.myRevs||[]).length))))){d.style.display='flex';d.innerHTML='🧪 <span style="flex:1;min-width:200px"><b>가상 체험 프로필</b> · 임규진 서기관 · 지방세입정보과 — 기록·후기·업적은 모두 예시입니다.</span><button data-act="demo-off">내 기록으로 시작</button>';}})();}catch(e){}</script>
+    <div id="offBar" role="status" style="display:none">📴 오프라인 — 마지막으로 받은 식단·맛집 정보와 내 출장 기록(교통편 메모·계획서·회의록)을 보여 드려요.</div>
     <div class="tabs" role="tablist" aria-label="메뉴">
       <button class="tab" role="tab" data-tab="today" aria-selected="true">오늘 뭐 먹지?</button>
       <button class="tab" role="tab" data-tab="wheel" aria-selected="false">메뉴 룰렛</button>
@@ -351,15 +363,15 @@ details.card>summary{cursor:pointer;font-weight:900;color:var(--navy)}
 </header>
 
 <main>
-  <section class="panel on" id="p-today"></section>
-  <section class="panel" id="p-bld"></section>
-  <section class="panel" id="p-vote"></section>
-  <section class="panel" id="p-wheel"></section>
-  <section class="panel" id="p-explore"></section>
-  <section class="panel" id="p-trip"></section>
-  <section class="panel" id="p-quest"></section>
-  <section class="panel" id="p-review"></section>
-  <section class="panel" id="p-badge"></section>
+  <h2 class="sr">오늘 뭐 먹지?</h2><section class="panel on" id="p-today" aria-label="오늘 뭐 먹지?"></section>
+  <h2 class="sr">건물별 식단</h2><section class="panel" id="p-bld" aria-label="건물별 식단"></section>
+  <h2 class="sr">전설·악명 메뉴</h2><section class="panel" id="p-vote" aria-label="전설·악명 메뉴"></section>
+  <h2 class="sr">메뉴 룰렛</h2><section class="panel" id="p-wheel" aria-label="메뉴 룰렛"></section>
+  <h2 class="sr">맛집 찾기</h2><section class="panel" id="p-explore" aria-label="맛집 찾기"></section>
+  <h2 class="sr">출장</h2><section class="panel" id="p-trip" aria-label="출장"></section>
+  <h2 class="sr">퀘스트</h2><section class="panel" id="p-quest" aria-label="퀘스트"></section>
+  <h2 class="sr">후기</h2><section class="panel" id="p-review" aria-label="후기"></section>
+  <h2 class="sr">업적·기록</h2><section class="panel" id="p-badge" aria-label="업적·기록"></section>
   <p class="note" id="note"></p>
 </main>
 
@@ -689,7 +701,7 @@ function renderToday(){
   let cafe;
   if(mn){
     cafe=`<div class="card"><div class="sec" style="margin:0 0 6px">🍚 구내식당 · 정부세종청사 ${esc(bldName(S.bld))}${bldOp(S.bld)?' ('+esc(bldOp(S.bld))+')':''} <small>${mn.src==='cur'?'이번 주 식단표':mn.src==='ref'?'참고: '+md(mn.ref)+' 식단표(지난 주 같은 요일)':'과거 식단 기록(메인 메뉴)'}</small></div>
-      ${mn.slots.map(s=>`<div class="slot"><h4>${esc(s.k)}<span>${s.p?won(s.p):''}</span></h4>
+      ${mn.slots.map(s=>`<div class="slot"><h3 class="hx">${esc(s.k)}<span>${s.p?won(s.p):''}</span></h3>
         <div class="dish"><b>${esc(cleanDish(s.d[0]))}</b>${s.d.length>1?`<span class="sub"> · ${esc(s.d.slice(1,4).map(cleanDish).join(' · '))}</span>`:''}${prefMark(slotText(s))}</div>
         ${mn.src!=='ref'&&histNote(s.d[0],date)?`<div class="hist">📊 ${esc(histNote(s.d[0],date))}</div>`:''}</div>`).join('')}
       ${date===today&&!trip?`<div class="acts"><button class="btn pri sm" data-act="cafe">구내식당에서 ${MNAME[meal]} 먹었어요 (+10)</button></div>`:''}
@@ -750,7 +762,7 @@ function renderBld(){
     return `<article class="card shop ${hasL?'likeb':''} ${hasD?'warnb':''}" style="${mine?'border:2px solid var(--gold)':''}">
       <div class="badges"><span class="b ${mine?'B':'cat'}">${mine?'내 식당':bldOp(b)||'본청사'}</span>${mn&&mn.src==='ref'?`<span class="b why">${md(mn.ref)} 참고</span>`:''}</div>
       <h3>${esc(bldName(b))}</h3>
-      ${mn?mn.slots.map(s=>`<div class="slot"><h4>${esc(s.k)}<span>${s.p?won(s.p):''}</span></h4><div class="dish"><b>${esc(cleanDish(s.d[0]))}</b>${s.d[1]?`<span class="sub"> · ${esc(cleanDish(s.d[1]))}</span>`:''}${prefMark(slotText(s))}</div></div>`).join(''):'<div class="hist">이 끼니는 식단 정보가 없습니다. (운영하지 않거나 판독 범위 밖)</div>'}
+      ${mn?mn.slots.map(s=>`<div class="slot"><h3 class="hx">${esc(s.k)}<span>${s.p?won(s.p):''}</span></h3><div class="dish"><b>${esc(cleanDish(s.d[0]))}</b>${s.d[1]?`<span class="sub"> · ${esc(cleanDish(s.d[1]))}</span>`:''}${prefMark(slotText(s))}</div></div>`).join(''):'<div class="hist">이 끼니는 식단 정보가 없습니다. (운영하지 않거나 판독 범위 밖)</div>'}
       <div class="acts">${mine?'':`<button class="btn ghost sm" data-act="setbld" data-v="${b}">내 식당으로 설정</button>`}</div></article>`;}).join('');
   root.innerHTML=`<div class="bubble"><div><div class="who">맛삐</div><div class="msg">입맛을 알려 주면 <b>청사 12개 식당</b> 중 오늘 가장 어울리는 한 곳을 뽑아 드릴게요. 좋아하는 음식은 ❤️, 싫어하는 음식은 ⚠️로 표시됩니다.<br>${srcLink()}</div></div></div>
     ${prefCard()}
@@ -1459,7 +1471,7 @@ function renderHero(){
 }
 function qHTML(it){
   const {q,key,p}=it,done=p>=q.goal,claimed=!!S.claimed[key];
-  return `<div class="card quest ${done?'done':''}"><div><h4>${esc(q.t)}</h4><p>${esc(q.d)}</p>
+  return `<div class="card quest ${done?'done':''}"><div><h3 class="hx">${esc(q.t)}</h3><p>${esc(q.d)}</p>
     <div class="pbar"><i style="width:${Math.min(100,p/q.goal*100)}%"></i></div><div class="pc">${Math.min(p,q.goal)} / ${q.goal}</div></div>
     <div><div class="xp">+${q.xp} XP</div><button class="btn ${claimed?'ghost':'gold'} sm" data-act="claim" data-key="${esc(key)}" ${(!done||claimed)?'disabled':''}>${claimed?'수령 완료':done?'보상 받기':'진행 중'}</button></div></div>`;
 }
@@ -1491,7 +1503,7 @@ const BADGES=[
 function renderBadges(){
   const L=S.log,recent=L.slice(-12).reverse();
   $('#p-badge').innerHTML=dexHTML()+`<div class="sec">업적 <small>${BADGES.filter(b=>b[3](L)).length} / ${BADGES.length} 달성</small></div>
-   <div class="grid2">${BADGES.map(b=>`<div class="card badge ${b[3](L)?'on':''}"><div class="ic">${b[0]}</div><h4>${b[1]}</h4><p>${b[2]}</p></div>`).join('')}</div>
+   <div class="grid2">${BADGES.map(b=>`<div class="card badge ${b[3](L)?'on':''}"><div class="ic">${b[0]}</div><h3 class="hx">${b[1]}</h3><p>${b[2]}</p></div>`).join('')}</div>
    <div class="sec">최근 인증 기록</div>
    <div class="card">${recent.length?`<ul class="log">${recent.map(l=>`<li><span>${esc(l.n)} <small style="color:var(--mute)">${l.t==='C'?'구내식당':esc(l.r)} · ${MNAME[l.m]||''}${l.s&&SIT[l.s]?' · '+SIT[l.s].n:''}</small></span><span style="color:var(--mute)">${l.d}</span></li>`).join('')}</ul>`:'<div class="empty">아직 인증 기록이 없습니다. 첫 방문을 인증해 보세요.</div>'}</div>
    <div class="row" style="margin-top:12px"><button class="btn ghost" data-act="demo-on">예시 기록 불러오기</button><button class="btn ghost" data-act="copylog">기록 복사</button><button class="btn ghost" data-act="reset" style="color:var(--red)">기록 초기화</button></div>`;
@@ -1617,7 +1629,7 @@ function dexHTML(){
    <span class="mute">밥그릇 헬멧 = 매일의 한 끼 · 헤드셋 = 먼저 알려 주는 비서 · 숟가락 = 바로 먹으러 가자 · 김 두 줄기 = 갓 지은 따뜻함</span></div></div>
    <div class="mute" style="margin-top:6px">좋아하는 것: 착한가격 한 끼, 동료와 함께하는 점심 · 싫어하는 것: 점심 굶고 야근하기</div></details>
   <div class="dex">${SKINS.map((s,i)=>{const on=i<=r;return `<div class="card dexc ${on?'on':'lock'} ${s.k===cur?'sel':''}">
-    <div class="dexi">${skinSVG(s.k,92)}</div><h4>${on?esc(s.n):'???'}</h4><div class="dext">${esc(s.tag)}${on?'':' 달성 시 해금'}</div>
+    <div class="dexi">${skinSVG(s.k,92)}</div><h3 class="hx">${on?esc(s.n):'???'}</h3><div class="dext">${esc(s.tag)}${on?'':' 달성 시 해금'}</div>
     ${on?`<p>${esc(s.d)}</p>${s.k===cur?'<span class="dexb">대표 캐릭터</span>':`<button class="btn ghost sm" data-act="skin" data-v="${s.k}">대표로 설정</button>`}`:`<p>🔒 ${RANKS[i][0]-xpTotal()} XP 남음</p>`}</div>`;}).join('')}</div>`;}
 
 /* ---------- reviews ---------- */
@@ -1808,9 +1820,9 @@ function prefCard(){
   const chips=(arr,k)=>arr.map(x=>`<span class="pc ${k}">${esc(x)}<button data-act="prefdel" data-k="${k}" data-v="${esc(x)}" aria-label="${esc(x)} 삭제">×</button></span>`).join('');
   const sg=(arr,sel,k)=>arr.filter(x=>!sel.includes(x)).slice(0,8).map(x=>`<button class="sg" data-act="prefadd" data-k="${k}" data-v="${esc(x)}">+ ${esc(x)}</button>`).join('');
   return `<div class="card pf"><div style="font-weight:800;color:var(--navy)">🎯 내 입맛 설정 <small style="font-weight:400;color:var(--mute)">· 이 기기에만 저장 · 메뉴 이름에 드러난 재료만 판별합니다</small></div>
-   <div><h4>❤️ 좋아하는 음식</h4><div class="row2">${chips(L,'l')||'<span style="font-size:12.5px;color:var(--mute)">아직 없어요</span>'}</div>
+   <div><h3 class="hx">❤️ 좋아하는 음식</h3><div class="row2">${chips(L,'l')||'<span style="font-size:12.5px;color:var(--mute)">아직 없어요</span>'}</div>
      <div class="row2" style="margin-top:6px"><input id="pfL" maxlength="10" placeholder="예: 돈까스" data-pin="l"><button class="btn pri sm" data-act="prefadd" data-k="l">추가</button></div><div class="row2" style="margin-top:6px">${sg(PSUG_L,L,'l')}</div></div>
-   <div><h4>🚫 싫어하는 음식</h4><div class="row2">${chips(D,'d')||'<span style="font-size:12.5px;color:var(--mute)">아직 없어요</span>'}</div>
+   <div><h3 class="hx">🚫 싫어하는 음식</h3><div class="row2">${chips(D,'d')||'<span style="font-size:12.5px;color:var(--mute)">아직 없어요</span>'}</div>
      <div class="row2" style="margin-top:6px"><input id="pfD" maxlength="10" placeholder="예: 오이" data-pin="d"><button class="btn pri sm" data-act="prefadd" data-k="d">추가</button></div><div class="row2" style="margin-top:6px">${sg(PSUG_D,D,'d')}</div></div></div>`;
 }
 let DRAW_BUSY=false;
@@ -1931,7 +1943,7 @@ function renderVote(){
   root.innerHTML=`<div class="card" style="margin-bottom:12px"><div style="font-weight:800;color:var(--navy);margin-bottom:4px">🍚 중앙동 구내식당 8개월, 당신의 한 표는?</div>
     <div style="font-size:13px">8개월 식단 기록(${HSTAT.days}일)에서 4번 이상 나온 메뉴 ${c.length}개입니다. 다시 나오면 반가운 <b>👑 전설</b>인가요, 이름만 들어도 한숨 나는 <b>💀 악명</b>인가요?</div>
     <div style="font-size:12px;color:var(--mute);margin-top:6px">${DBH?'투표는 맛삐를 쓰는 모든 사람과 공유됩니다.':'지금은 이 기기에만 저장됩니다. 공유 저장소에 연결되면 전체 집계로 바뀝니다.'}${S.demo?' · 가상 체험 중이라 예시 표가 섞여 있습니다.':''} 총 ${tot}표</div></div>
-   <div class="vt"><div class="card"><h4>👑 전설의 메뉴 TOP 5</h4>${li(lg,'lg','🏆')}</div><div class="card"><h4>💀 악명의 메뉴 TOP 5</h4>${li(bd,'bd','☠️')}</div></div>
+   <div class="vt"><div class="card"><h3 class="hx">👑 전설의 메뉴 TOP 5</h3>${li(lg,'lg','🏆')}</div><div class="card"><h3 class="hx">💀 악명의 메뉴 TOP 5</h3>${li(bd,'bd','☠️')}</div></div>
    <div class="sec">투표하기 <small>메뉴당 한 표 · 다시 누르면 취소</small></div>
    <div class="card">${c.map(x=>{const v=S.votes[x.k]||0;return `<div class="vrow"><div class="nm">${esc(x.k)}<small>8개월 ${x.n}회 · 마지막 ${md(HSTAT.last[x.k])}</small></div>
      <button class="vbtn lg" data-act="vote" data-m="${esc(x.k)}" data-v="1" aria-pressed="${v>0}">👑 전설 ${sc(x.k).lg}</button>
@@ -2002,6 +2014,11 @@ function demoSeed(){
 
 document.addEventListener('keydown',ev=>{const t=ev.target;if(ev.key==='Enter'&&t&&t.dataset&&t.dataset.pin){ev.preventDefault();const btn=document.querySelector('[data-act=prefadd][data-k='+t.dataset.pin+']:not([data-v])');if(btn)btn.click();}});
 /* ---------- init ---------- */
+try{const db0=$('#demoBar');if(db0&&(S.demo||(!S.log.length&&!S.myRevs.length&&localStorage.getItem('matppi-demo-off')!=='1'))){db0.style.display='flex';db0.innerHTML='🧪 <span style="flex:1;min-width:200px"><b>가상 체험 프로필</b> · 임규진 서기관 · 지방세입정보과 — 기록·후기·업적은 모두 예시입니다.</span><button data-act="demo-off">내 기록으로 시작</button>';}}catch(e){}
+/* 오프라인 동작: 한 번 연 뒤에는 인터넷이 끊겨도 저장된 화면·데이터·출장 기록을 그대로 봄 */
+try{if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)&&!(window.claude&&window.claude.use))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}catch(e){}
+function netState(){const b=$('#offBar');if(!b)return;b.style.display=navigator.onLine?'none':'block';}
+addEventListener('online',()=>{netState();toast('인터넷에 다시 연결됐어요.');});addEventListener('offline',()=>{netState();toast('인터넷이 끊겼어요. 저장된 화면과 출장 기록은 그대로 볼 수 있어요.');});
 Promise.all([fetch('data.json').then(r=>r.json()),fetch('menu.json').then(r=>r.json()),fetch('oth.json').then(r=>r.json())]).then(([d,m,o])=>{
   OTH=o;DB=d;DB.forEach((e,i)=>e.i=i);MENU=m;
   const cnt={};d.forEach(e=>{cnt[e.r]=(cnt[e.r]||0)+1;(GUN[e.r]=GUN[e.r]||new Set()).add(e.g);});
@@ -2012,7 +2029,7 @@ Promise.all([fetch('data.json').then(r=>r.json()),fetch('menu.json').then(r=>r.j
   buildExplore();renderExploreList();renderWheel();renderTrips();renderQuests();renderBadges();renderReviews();renderHero();renderToday();renderBld();
   renderVote();
   showTab(location.hash.slice(1));
-  setupShared();
+  setupShared();netState();
   qAuto();
 }).catch(()=>{document.querySelector('main').insertAdjacentHTML('afterbegin','<div class="card empty">데이터를 불러오지 못했습니다. 새로고침 해주세요.</div>');});
 })();

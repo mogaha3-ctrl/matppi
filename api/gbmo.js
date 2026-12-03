@@ -1,25 +1,30 @@
 // 정부청사관리본부 구내식당 식단표 이미지를 찾아 주는 함수(서울 지역에서 실행).
-// GET /api/gbmo?rc=1111        → {ok, img, page, codes, at}
+// GET /api/gbmo?rc=1111        → {ok, img, page, codes, sites, at}
+// GET /api/gbmo?gbd=CD001&rc=… → 다른 청사(서울·과천·대전 등) 식당 — sites 에 청사 코드 목록
 // GET /api/gbmo?rc=1111&img=1  → 식단표 이미지 자체(같은 주소로 보여 주기 위해 중계)
 // GET /api/gbmo?rc=1111&img=1&b64=1 → 이미지를 base64 JSON 으로(자동 판독 스크립트용)
-const PAGE = 'https://gbmo.go.kr/chungsa/dv/dietView/selectDietCalendarView.do?mi=1277&gbd=CD002&rc=';
+const PAGE = (gbd, rc) => `https://gbmo.go.kr/chungsa/dv/dietView/selectDietCalendarView.do?mi=1277&gbd=${gbd}&rc=${rc}`;
 const IMG_RE = /\/NAS\/jboss\/uploads\/chungsa\/di\/[A-Za-z0-9_.\-]+?\.(?:png|jpe?g)/i;
 const UA = 'Mozilla/5.0 (matppi; +https://matppi.vercel.app)';
 
-async function find(rc) {
-  const r = await fetch(PAGE + rc, { headers: { 'User-Agent': UA, 'Accept-Language': 'ko-KR' }, signal: AbortSignal.timeout(12000) });
+async function find(gbd, rc) {
+  const r = await fetch(PAGE(gbd, rc), { headers: { 'User-Agent': UA, 'Accept-Language': 'ko-KR' }, signal: AbortSignal.timeout(12000) });
   if (!r.ok) throw new Error('page ' + r.status);
   const html = await r.text();
   const m = html.match(IMG_RE);
   const codes = {};
-  for (const x of html.matchAll(/<option[^>]*value="(\d+)"[^>]*title="([^"]+)"[^>]*data-upper_code="CD002"/g)) codes[x[2].trim()] = x[1];
-  return { img: m ? 'https://gbmo.go.kr' + m[0] : null, codes };
+  for (const x of html.matchAll(/<option[^>]*value="(\d+)"[^>]*title="([^"]+)"[^>]*data-upper_code="([A-Z]{2}\d{3})"/g)) if (x[3] === gbd) codes[x[2].trim()] = x[1];
+  const sites = {};
+  for (const x of html.matchAll(/<option[^>]*value="(CD\d{3})"[^>]*title="([^"]+)"/g)) sites[x[2].trim()] = x[1];
+  return { img: m ? 'https://gbmo.go.kr' + m[0] : null, codes, sites };
 }
 
 module.exports = async (req, res) => {
-  const rc = String((req.query && req.query.rc) || '1111').replace(/\D/g, '').slice(0, 6) || '1111';
+  const q = req.query || {};
+  const gbd = /^CD\d{3}$/.test(String(q.gbd || '')) ? String(q.gbd) : 'CD002';   // 청사 코드(기본: 정부세종청사)
+  const rc = String(q.rc || (gbd === 'CD002' ? '1111' : '')).replace(/\D/g, '').slice(0, 6);
   try {
-    const f = await find(rc);
+    const f = await find(gbd, rc);
     if (req.query && req.query.img) {
       if (!f.img) { res.statusCode = 404; return res.end('no image'); }
       const ir = await fetch(f.img, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(15000) });
@@ -35,7 +40,7 @@ module.exports = async (req, res) => {
     }
     res.setHeader('Cache-Control', 'public, s-maxage=1800, stale-while-revalidate=86400');
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
-    res.end(JSON.stringify({ ok: !!f.img, img: f.img, page: PAGE + rc, codes: f.codes, at: new Date().toISOString() }));
+    res.end(JSON.stringify({ ok: !!f.img, gbd, rc, img: f.img, page: PAGE(gbd, rc), codes: f.codes, sites: f.sites, at: new Date().toISOString() }));
   } catch (e) {
     res.statusCode = 502;
     res.setHeader('Content-Type', 'application/json; charset=utf-8');

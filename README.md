@@ -178,5 +178,5 @@ Claude와 대화하며 만든 바이브 코딩 결과물입니다. 화면은 HTM
 
 - 코드: MIT License
 - 맛삐 캐릭터: 이 프로젝트를 위해 새로 그린 창작 캐릭터
-- 음성: [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) (Supertone Inc., 모델 OpenRAIL-M 라이선스, 코드 MIT)으로 생성한 음성 파일. 모델 자체는 이 저장소에 포함하지 않습니다.
+- 음성: [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) (Supertone Inc., 모델 OpenRAIL-M 라이선스, 코드 MIT)으로 생성한 음성 파일. 모델 자체는 이 저장소에 포함하지 않습니다. 실제 인물의 목소리를 복제하지 않고 모델 기본 목소리를 썼으며, Open RAIL-M 조건에 따라 앱 화면(소리 버튼 안내·하단 안내문)과 소개 영상 끝 화면에 "AI 합성 음성"임을 밝힙니다.
 - 공공데이터: 공공데이터포털 및 각 제공 기관의 이용 조건을 따릅니다.

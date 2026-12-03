@@ -353,7 +353,7 @@ header .brand .chip{white-space:nowrap}
       </div>
       <button class="chip" id="tourBtn" data-act="tour" style="margin-left:auto;background:#f2c14e;border-color:#f2c14e;color:#0b2a5b;font-weight:800" aria-label="3분 둘러보기 시작">▶ 둘러보기</button>
       <button class="chip" id="qBtn" data-act="qopen" style="background:#6fd3ff26;border-color:#6fd3ff88;color:#fff" aria-label="오늘의 퀘스트 창 열기">📜 퀘스트</button>
-      <button class="chip" id="sndBtn" aria-pressed="true" style="background:#ffffff1f;border-color:#ffffff55;color:#fff" aria-label="효과음 켜기/끄기">🔊 소리</button>
+      <button class="chip" id="sndBtn" aria-pressed="true" style="background:#ffffff1f;border-color:#ffffff55;color:#fff" aria-label="효과음과 맛삐 목소리(AI 합성 음성) 켜기/끄기" title="맛삐 목소리는 AI로 합성한 음성입니다">🔊 소리</button>
     </div>
     <div class="hero">
       <div>
@@ -1761,7 +1761,7 @@ function showTab(t){
   TABS.forEach(x=>$('#p-'+x).classList.toggle('on',x===t));
 }
 $$('.tab').forEach(b=>b.onclick=()=>{FX.sfx('tap');location.hash=b.dataset.tab;showTab(b.dataset.tab);});
-$('#sndBtn').onclick=()=>{FX.set(!FX.isOn());if(!FX.isOn())shutUp();syncSnd();toast(FX.isOn()?'🔊 효과음을 켰어요.':'🔇 효과음을 껐어요.');};
+$('#sndBtn').onclick=()=>{FX.set(!FX.isOn());if(!FX.isOn())shutUp();syncSnd();toast(FX.isOn()?'🔊 소리를 켰어요. 맛삐 목소리는 AI로 합성한 음성이에요.':'🔇 효과음을 껐어요.');};
 syncSnd();
 window.addEventListener('hashchange',()=>showTab(location.hash.slice(1)));
 
@@ -2146,7 +2146,7 @@ Promise.all([fetch('data.json').then(r=>r.json()),fetch('menu.json').then(r=>r.j
   SIDO=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
   buildStats();buildRevMap();
   try{if((!S.log.length&&!S.myRevs.length&&localStorage.getItem('matppi-demo-off')!=='1')||(S.demo&&!S.demoV4))demoSeed();}catch(e){}
-  $('#note').innerHTML=`※ 개인이 공공데이터로 만든 비공식 페이지이며, 국민비서 '구삐' 등 어떤 정부 서비스와도 무관합니다. 맛집 데이터 기준일 – 안심식당(세종) 2026.11.18 · 착한가격업소 2026.9.30 · 백년가게 2026.8.20. 휴·폐업, 메뉴·가격 변동이 있을 수 있으니 방문 전 확인하세요. 안심식당은 세종시 지정 업소만 수록했습니다.<br>구내식당 식단: 중앙동은 ${esc(MENU.base)}와 과거 식단, 나머지 11개 건물은 ${esc(OTH.note)}을 반영했습니다. 정부청사관리본부 식단표 이미지가 새로 올라오면 평일 아침 자동으로 읽어 갱신합니다. 과거 식단은 ${esc(MENU.hist_note)} 인증 기록·경험치·찜은 이 기기의 브라우저에만 저장됩니다.`;
+  $('#note').innerHTML=`※ 개인이 공공데이터로 만든 비공식 페이지이며, 국민비서 '구삐' 등 어떤 정부 서비스와도 무관합니다. 맛집 데이터 기준일 – 안심식당(세종) 2026.11.18 · 착한가격업소 2026.9.30 · 백년가게 2026.8.20. 휴·폐업, 메뉴·가격 변동이 있을 수 있으니 방문 전 확인하세요. 안심식당은 세종시 지정 업소만 수록했습니다.<br>구내식당 식단: 중앙동은 ${esc(MENU.base)}와 과거 식단, 나머지 11개 건물은 ${esc(OTH.note)}을 반영했습니다. 정부청사관리본부 식단표 이미지가 새로 올라오면 평일 아침 자동으로 읽어 갱신합니다. 과거 식단은 ${esc(MENU.hist_note)} 인증 기록·경험치·찜은 이 기기의 브라우저에만 저장됩니다.<br>🔊 맛삐 목소리는 실제 사람이 아닌 AI로 합성한 음성입니다(Supertonic 3 · OpenRAIL-M 라이선스).`;
   buildExplore();renderExploreList();renderWheel();renderTrips();renderQuests();renderBadges();renderReviews();renderHero();renderToday();renderBld();
   renderVote();
   showTab(location.hash.slice(1));

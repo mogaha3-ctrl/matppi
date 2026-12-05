@@ -145,7 +145,7 @@ textarea{width:100%;resize:vertical}
 .who{font-size:12px;font-weight:900;color:var(--navy);margin-bottom:2px}
 .trip{background:var(--orangebg);border:1px solid #f6c9a6;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px}
 .trip b{color:var(--orange)}
-.svy{background:#eef6ff;border:1px solid #bcd6f5;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:14px}
+.svy{background:#eef6ff;border:1px solid #bcd6f5;border-radius:12px;padding:10px 14px;margin:12px 0;font-size:14px}
 .svy b{color:var(--blue)}
 .svy .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .svy small{display:block;color:var(--mute);font-size:12px;margin-top:6px}
@@ -759,12 +759,12 @@ function renderToday(){
   const pk=ST.pick;
   $('#p-today').innerHTML=`
     ${trip?`<div class="trip">🧳 <b>출장 중</b> · ${esc(rg)} · ${md(trip.from)}~${md(trip.to)}${trip.note?' · '+esc(trip.note):''} <button class="btn ghost sm" data-act="tripplan" data-id="${trip.id}">오늘 식사 동선표</button><button class="btn ghost sm" data-act="tripmins" data-id="${trip.id}">회의록 쓰기</button>${tkToday(trip)?`<div class="tktoday">🚆 오늘 ${esc(tkToday(trip))}</div>`:''}</div>`:(nxt?`<div class="trip">🧳 다음 출장 <b>D-${diffDays(nxt.from,today)}</b> · ${esc(nxt.r)}${nxt.g?' '+esc(nxt.g):''} (${md(nxt.from)}~${md(nxt.to)}) <button class="btn ghost sm" data-act="tripgo" data-id="${nxt.id}">출장지 맛집 미리 보기</button></div>`:'')}
-    ${svyBanner()}
     <div class="bubble">${(()=>{const c=cameo();return skinSVG(c.k,40)+`<div><div class="who">맛삐 <button class="vbtn" data-act="say" aria-label="맛삐 목소리 듣기">🔊</button>${c.why?` <small class="cam">· ${esc(SKINS[skinIdx(c.k)].n)} 변신! (${c.why})</small>`:''}</div>`;})()}<div class="msg">${msg}</div></div></div>
     <div class="row" style="margin-bottom:8px"><span class="lbl">내 식당</span><select id="bldSel" aria-label="내 구내식당 건물">${BLDS.map(b=>`<option value="${b}" ${b===S.bld?'selected':''}>${esc(bldName(b))}</option>`).join('')}</select><button class="btn ghost sm" data-act="gobld">건물별 한눈에 보기</button></div>
     <div class="days" role="group" aria-label="날짜">${dayChips}</div>
     <div class="row" style="margin-bottom:10px" role="group" aria-label="끼니">${mealChips}</div>
     ${live}${cafe}
+    ${svyBanner()}
     <div class="sec" id="outSec">🍽 외식으로 갈아타기 <small>${esc(rg)} · ${esc(modeDesc)}</small></div>
     <div class="row" style="margin-bottom:10px" role="group" aria-label="추천 방식">${MODES.map(m=>`<button class="chip" data-act="mode" data-v="${m[0]}" aria-pressed="${m[0]===mode}">${(SIT[m[0]]?SIT[m[0]].ic+' ':'')+m[1]}</button>`).join('')}</div>
     <div class="row"><button class="btn gold" data-act="roll">🎲 한 곳 뽑아줘!</button><button class="btn ghost" data-act="more-explore">더 많은 맛집 보기 →</button></div>

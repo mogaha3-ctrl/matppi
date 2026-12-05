@@ -96,6 +96,9 @@
 
 처음 한 번 설정: 저장소 Settings → Secrets and variables → Actions에 `ANTHROPIC_API_KEY`(판독), `VERCEL_DEPLOY_HOOK`(Vercel 프로젝트 Settings → Git → Deploy Hooks에서 만든 주소)를 넣고, Actions 탭에서 "구내식당 식단 자동 갱신"을 한 번 수동 실행합니다. 다른 건물은 `menu-src/restaurants.json`에 저장된 식당 코드를 `scripts/menu_sources.json`의 `rc`에 채우면 함께 갱신됩니다.
 
+### 3D 맛삐
+맛삐 캐릭터는 three.js로 직접 만든 3D 모형을 렌더링한 이미지(`img/m3d/`, WebP 11개·약 190KB)입니다. 직급별 의상 7종(기본·열일·출장·김밥·돈까스·비빔밥·청백리)과 말풍선 표정 4종(웃음·행복·놀람·시무룩)이 있고, 소개 영상의 3D 맛삐와 같은 모형입니다.
+
 ### 3분 둘러보기
 처음 여는 사람도 버튼 하나로 핵심 기능을 차례로 체험합니다. 머리글 **▶ 둘러보기** 또는 주소 뒤에 `?tour=1`을 붙여 열면(https://matppi.vercel.app/?tour=1) 맛삐가 10단계로 안내합니다: 오늘 메뉴 → 12개 식당 비교 → 구내식당 뽑기와 결과 → 청사 밖 맛집 → 출장 카드(교통편 메모) → 계획서 한글 파일 → 퀘스트. 키보드(← → Esc)로도 넘길 수 있습니다.
 
